@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="vi" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyFlow - Lập Lộ Trình Ôn Thi Cá Nhân Hóa</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Canvas Confetti for Celebration Effects -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            300: '#a5b4fc',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        },
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            400: '#34d399',
+                            500: '#10b981',
+                            600: '#059669',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
+                        'glow': '0 0 20px rgba(79, 70, 229, 0.25)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar for sleek EdTech feel */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.3);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 163, 175, 0.5);
+        }
+
+        /* Smooth checkbox animation */
+        .task-checkbox:checked + div {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        /* Circular Progress Ring transition */
+        .progress-ring__circle {
+            transition: stroke-dashoffset 0.35s;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        @keyframes pulse-subtle {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+        .animate-pulse-subtle {
+            animation: pulse-subtle 2.5s infinite ease-in-out;
+        }
+
+        /* Reload greeting popup */
+        @keyframes greeting-pop-in {
+            0% { opacity: 0; transform: translate(-50%, -18px) scale(.92); }
+            100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+        }
+        @keyframes greeting-pop-out {
+            to { opacity: 0; transform: translate(-50%, -12px) scale(.96); }
+        }
+        .reload-greeting {
+            animation: greeting-pop-in .45s cubic-bezier(.2,.8,.2,1) both;
+        }
+        .reload-greeting.is-hiding {
+            animation: greeting-pop-out .3s ease forwards;
+        }
+
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 antialiased selection:bg-primary-500 selection:text-white">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden lg:hidden transition-opacity"></div>
+
+    <div class="flex h-screen overflow-hidden">
+        
+        <!-- 1. LEFT SIDEBAR NAVIGATION -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-white dark:bg-slate-900 border-r border-slate-200/80 dark:border-slate-800 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-300 ease-in-out">
+            
+            <!-- Top Logo & Navigation -->
+            <div class="p-5 overflow-y-auto">
+                <!-- Brand Logo -->
+                <div class="flex items-center justify-between mb-8 px-2">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-600 to-emerald-500 flex items-center justify-center text-white shadow-lg shadow-primary-500/30">
+                            <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <span class="text-xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-primary-600 to-emerald-500 dark:from-primary-400 dark:to-emerald-400">StudyFlow</span>
+                            <span class="block text-[11px] font-medium text-slate-400 dark:text-slate-500 -mt-1">Smart Exam Planner</span>
+                        </div>
+                    </div>
+                    <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Navigation Menu -->
+                <nav class="space-y-1.5" id="sidebar-nav">
+                    <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-item w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold bg-primary-50 text-primary-700 dark:bg-primary-950/60 dark:text-primary-300 transition-all">
+                        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                        <span>Tổng quan (Dashboard)</span>
+                    </button>
+                    <button onclick="switchTab('roadmap')" data-tab="roadmap" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100/80 dark:text-slate-400 dark:hover:bg-slate-800/60 transition-all">
+                        <div class="flex items-center gap-3.5">
+                            <i data-lucide="map" class="w-5 h-5"></i>
+                            <span>Lộ trình của tôi</span>
+                        </div>
+                        <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400">Active</span>
+                    </button>
+                    <button onclick="switchTab('schedule')" data-tab="schedule" class="nav-item w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100/80 dark:text-slate-400 dark:hover:bg-slate-800/60 transition-all">
+                        <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+                        <span>Lịch học thông minh</span>
+                    </button>
+                    <button onclick="switchTab('library')" data-tab="library" class="nav-item w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100/80 dark:text-slate-400 dark:hover:bg-slate-800/60 transition-all">
+                        <i data-lucide="book-open" class="w-5 h-5"></i>
+                        <span>Thư viện tài liệu</span>
+                    </button>
+                    <button onclick="switchTab('analytics')" data-tab="analytics" class="nav-item w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100/80 dark:text-slate-400 dark:hover:bg-slate-800/60 transition-all">
+                        <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                        <span>Thống kê tiến độ</span>
+                    </button>
+                    <button onclick="switchTab('feedback')" data-tab="feedback" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100/80 dark:text-slate-400 dark:hover:bg-slate-800/60 transition-all">
+                        <div class="flex items-center gap-3.5">
+                            <i data-lucide="message-square-plus" class="w-5 h-5"></i>
+                            <span>Phản hồi Admin</span>
+                        </div>
+                        <span id="sidebar-feedback-count" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-primary-100 text-primary-700 dark:bg-primary-900/50 dark:text-primary-300">2</span>
+                    </button>
+                    <button onclick="switchTab('settings')" data-tab="settings" class="nav-item w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100/80 dark:text-slate-400 dark:hover:bg-slate-800/60 transition-all">
+                        <i data-lucide="settings" class="w-5 h-5"></i>
+                        <span>Cài đặt</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Bottom Streak Card & User Mini Profile -->
+            <div class="p-5 space-y-4 border-t border-slate-100 dark:border-slate-800/80">
+                <!-- Study Streak Card -->
+                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-amber-500/10 via-orange-500/10 to-rose-500/10 dark:from-amber-500/20 dark:to-orange-500/10 border border-amber-200/70 dark:border-amber-700/40 p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-2xl animate-pulse-subtle">🔥</span>
+                            <div>
+                                <p class="text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">Chuỗi ngày học</p>
+                                <p class="text-lg font-extrabold text-slate-900 dark:text-white"><span id="streak-count">14</span> ngày liên tiếp</p>
+                            </div>
+                        </div>
+                        <button onclick="checkInStreak()" id="checkin-btn" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition">
+                            Điểm danh
+                        </button>
+                    </div>
+                    <!-- 7 Days Mini Dots -->
+                    <div class="grid grid-cols-7 gap-1 mt-3 text-center">
+                        <div class="flex flex-col items-center gap-1">
+                            <span class="text-[10px] text-slate-500">T2</span>
+                            <span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px]">✓</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-1">
+                            <span class="text-[10px] text-slate-500">T3</span>
+                            <span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px]">✓</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-1">
+                            <span class="text-[10px] text-slate-500">T4</span>
+                            <span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px]">✓</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-1">
+                            <span class="text-[10px] text-slate-500">T5</span>
+                            <span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px]">✓</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-1">
+                            <span class="text-[10px] text-slate-500">T6</span>
+                            <span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px]">✓</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-1">
+                            <span class="text-[10px] text-slate-500">T7</span>
+                            <span id="today-dot" class="w-5 h-5 rounded-full border-2 border-amber-500 bg-amber-100 dark:bg-amber-900/40 text-amber-600 flex items-center justify-center text-[10px] font-bold">•</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-1">
+                            <span class="text-[10px] text-slate-500">CN</span>
+                            <span class="w-5 h-5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-400 flex items-center justify-center text-[10px]"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Student Profile -->
+                <div class="flex items-center gap-3 px-2">
+                    <img src="https://ui-avatars.com/api/?name=Minh+Anh&background=4f46e5&color=fff&bold=true" alt="Avatar" class="w-9 h-9 rounded-full ring-2 ring-primary-500/30">
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-semibold truncate">Nguyễn Minh Anh</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Sĩ tử 2k8 • Mục tiêu 27+ ĐH</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT WRAPPER -->
+        <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+            
+            <!-- 2. TOP HEADER -->
+            <header class="h-20 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 sm:px-8 flex items-center justify-between gap-4 z-30">
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleMobileSidebar()" class="lg:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                            Chào Minh Anh! 👋
+                        </h1>
+                        <p class="hidden sm:block text-xs text-slate-500 dark:text-slate-400">Hôm nay bạn đã hoàn thành <span id="header-completed-count" class="font-semibold text-emerald-600 dark:text-emerald-400">2/6</span> nhiệm vụ trong lộ trình.</p>
+                    </div>
+                </div>
+
+                <!-- Search & Action Buttons -->
+                <div class="flex items-center gap-2.5 sm:gap-4">
+                    <!-- Quick Search Input -->
+                    <div class="relative hidden md:block w-64 lg:w-80">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="task-search-input" onkeyup="filterTasksBySearch()" placeholder="Tìm bài học, chuyên đề, môn học..." class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-transparent focus:border-primary-500 focus:bg-white dark:focus:bg-slate-900 outline-none transition-all">
+                    </div>
+
+                    <!-- Light/Dark Theme Toggle -->
+                    <button onclick="toggleDarkMode()" title="Chuyển chế độ Sáng/Tối" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                        <i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
+                        <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-amber-400"></i>
+                    </button>
+
+                    <!-- Notifications -->
+                    <button onclick="showToast('Bạn có 2 bài ôn tập Toán & Tiếng Anh cần hoàn thành trước 21:00 tối nay!', 'info')" class="relative p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                        <i data-lucide="bell" class="w-5 h-5"></i>
+                        <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-slate-900"></span>
+                    </button>
+
+                    <!-- Quick Feedback Admin Button -->
+                    <button onclick="switchTab('feedback')" title="Gửi phản hồi / Góp ý cho Admin" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-primary-50 hover:text-primary-600 dark:hover:bg-primary-950 dark:hover:text-primary-400 transition">
+                        <i data-lucide="message-square-heart" class="w-5 h-5"></i>
+                    </button>
+
+                    <!-- Primary CTA: + Tạo lộ trình mới -->
+                    <button onclick="openRoadmapModal()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-primary-600 to-indigo-600 hover:from-primary-700 hover:to-indigo-700 text-white text-sm font-semibold shadow-glow transition transform active:scale-95">
+                        <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+                        <span class="hidden sm:inline">Tạo lộ trình mới</span>
+                        <span class="sm:hidden">Lộ trình</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- 3. SCROLLABLE WORKSPACE (DASHBOARD + RIGHT PANEL) -->
+            <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+                <div class="max-w-[1600px] mx-auto grid grid-cols-1 xl:grid-cols-12 gap-6 lg:gap-8">
+                    
+                    <!-- LEFT/CENTER MAIN COLUMN (8 cols on XL) -->
+                    <div class="xl:col-span-8 space-y-6">
+                        
+                        <!-- VIEW: DASHBOARD & ROADMAP (Primary View) -->
+                        <div id="view-dashboard" class="space-y-6">
+                            
+                            <!-- A. KPI STATS CARDS -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                                <!-- KPI 1: Countdown -->
+                                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/70 dark:border-slate-800 shadow-soft hover:border-primary-300 dark:hover:border-primary-700 transition">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Đếm ngược kỳ thi</span>
+                                        <div class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                                            <i data-lucide="hourglass" class="w-5 h-5"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-baseline gap-2">
+                                        <span id="kpi-days-left" class="text-2xl font-extrabold text-slate-900 dark:text-white">86</span>
+                                        <span class="text-sm font-medium text-slate-500">ngày nữa</span>
+                                    </div>
+                                    <p id="kpi-exam-date-label" class="text-xs text-rose-600 dark:text-rose-400 font-medium mt-1.5 flex items-center gap-1">
+                                        <i data-lucide="calendar" class="w-3.5 h-3.5"></i> Thi dự kiến: 26/06/2027
+                                    </p>
+                                </div>
+
+                                <!-- KPI 2: Overall Progress -->
+                                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/70 dark:border-slate-800 shadow-soft hover:border-emerald-300 dark:hover:border-emerald-700 transition">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Tiến độ lộ trình</span>
+                                        <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                                            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-baseline justify-between">
+                                        <span id="kpi-progress-percent" class="text-2xl font-extrabold text-slate-900 dark:text-white">33%</span>
+                                        <span id="kpi-progress-fraction" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">3/9 nhiệm vụ</span>
+                                    </div>
+                                    <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full mt-2.5 overflow-hidden">
+                                        <div id="kpi-progress-bar" class="h-full bg-gradient-to-r from-primary-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 33%"></div>
+                                    </div>
+                                </div>
+
+                                <!-- KPI 3: Study Hours This Week -->
+                                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/70 dark:border-slate-800 shadow-soft hover:border-primary-300 dark:hover:border-primary-700 transition">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Giờ học tuần này</span>
+                                        <div class="w-9 h-9 rounded-xl bg-primary-50 dark:bg-primary-950/60 text-primary-600 dark:text-primary-400 flex items-center justify-center">
+                                            <i data-lucide="clock" class="w-5 h-5"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-baseline gap-2">
+                                        <span id="kpi-hours-studied" class="text-2xl font-extrabold text-slate-900 dark:text-white">18.5</span>
+                                        <span class="text-sm font-medium text-slate-500">/ <span id="kpi-hours-goal">24</span> giờ</span>
+                                    </div>
+                                    <p class="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-1.5 flex items-center gap-1">
+                                        <i data-lucide="trending-up" class="w-3.5 h-3.5"></i> +2.5h so với tuần trước
+                                    </p>
+                                </div>
+
+                                <!-- KPI 4: Score Goal -->
+                                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/70 dark:border-slate-800 shadow-soft hover:border-amber-300 dark:hover:border-amber-700 transition">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Mục tiêu điểm số</span>
+                                        <div class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                                            <i data-lucide="target" class="w-5 h-5"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-baseline gap-2">
+                                        <span id="kpi-target-score" class="text-2xl font-extrabold text-slate-900 dark:text-white">27.5</span>
+                                        <span id="kpi-target-unit" class="text-sm font-medium text-slate-500">điểm (Khối A01)</span>
+                                    </div>
+                                    <p id="kpi-current-level-badge" class="text-xs text-primary-600 dark:text-primary-400 font-medium mt-1.5 flex items-center gap-1">
+                                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Trình độ: Khá (23.0đ)
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- B. INTERACTIVE ROADMAP CUSTOMIZER (Bộ tạo & tinh chỉnh nhanh) -->
+                            <div class="bg-gradient-to-r from-primary-600 via-indigo-600 to-emerald-600 rounded-2xl p-[1px] shadow-soft">
+                                <div class="bg-white dark:bg-slate-900 rounded-[15px] p-5 sm:p-6">
+                                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+                                        <div>
+                                            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-50 dark:bg-primary-950/80 text-primary-600 dark:text-primary-300 text-xs font-bold mb-1.5">
+                                                <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+                                                <span>AI StudyFlow Generator</span>
+                                            </div>
+                                            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Tùy chỉnh lộ trình cá nhân hóa tức thì</h2>
+                                            <p class="text-xs text-slate-500 dark:text-slate-400">Chọn kỳ thi mục tiêu và năng lực hiện tại để hệ thống tự động cấu trúc lại các chặng ôn luyện.</p>
+                                        </div>
+                                        <button onclick="openRoadmapModal()" class="self-start md:self-center text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline flex items-center gap-1">
+                                            <span>Tùy chỉnh nâng cao (ngày thi, số giờ/ngày)</span>
+                                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                        <!-- Preset Exam Goal -->
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">1. Kỳ thi mục tiêu</label>
+                                            <select id="quick-exam-preset" onchange="applyQuickPreset()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:ring-2 focus:ring-primary-500 outline-none">
+                                                <option value="thpt">🎓 THPT Quốc Gia (Khối A01 - 27.5+)</option>
+                                                <option value="ielts">🌍 Chứng chỉ IELTS Academic 8.0</option>
+                                                <option value="cs">💻 Lập trình Web & Cấu trúc dữ liệu ĐH</option>
+                                            </select>
+                                        </div>
+
+                                        <!-- Current Level -->
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">2. Năng lực hiện tại</label>
+                                            <select id="quick-level-select" onchange="applyQuickPreset()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:ring-2 focus:ring-primary-500 outline-none">
+                                                <option value="beginner">Mất gốc / Mới bắt đầu (Tăng cường Nền tảng)</option>
+                                                <option value="intermediate" selected>Trung bình - Khá (Cân bằng 3 chặng)</option>
+                                                <option value="advanced">Khá - Giỏi (Tập trung Luyện đề & Vận dụng cao)</option>
+                                            </select>
+                                        </div>
+
+                                        <!-- Filter by Subject -->
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">3. Lọc theo môn học</label>
+                                            <select id="subject-filter-select" onchange="renderRoadmap()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:ring-2 focus:ring-primary-500 outline-none">
+                                                <option value="ALL">Tất cả các môn trong lộ trình</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- C. DETAILED PERSONALIZED ROADMAP (Phases & Interactive Tasks) -->
+                            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/70 dark:border-slate-800 shadow-soft">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-slate-100 dark:border-slate-800">
+                                    <div>
+                                        <div class="flex items-center gap-2.5">
+                                            <h2 id="roadmap-main-title" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Lộ trình: Chinh phục THPT Quốc Gia 27.5+</h2>
+                                            <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">3 Giai đoạn</span>
+                                        </div>
+                                        <p id="roadmap-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tự động phân bổ 3.5 giờ/ngày • Tick vào từng nhiệm vụ để cập nhật tiến độ thực tế.</p>
+                                    </div>
+
+                                    <!-- Quick Add Task Button -->
+                                    <button onclick="openAddTaskModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition">
+                                        <i data-lucide="plus-circle" class="w-4 h-4 text-primary-600 dark:text-primary-400"></i>
+                                        <span>Thêm nhiệm vụ</span>
+                                    </button>
+                                </div>
+
+                                <!-- Timeline Phases Container -->
+                                <div id="roadmap-phases-container" class="mt-6 space-y-8 relative">
+                                    <!-- Dynamically populated via JS -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- VIEW: SMART SCHEDULE (Tab Switchable) -->
+                        <div id="view-schedule" class="hidden space-y-6">
+                            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/70 dark:border-slate-800 shadow-soft">
+                                <div class="flex items-center justify-between mb-6">
+                                    <div>
+                                        <h2 class="text-xl font-bold">Lịch học thông minh theo khung giờ vàng</h2>
+                                        <p class="text-xs text-slate-500 mt-1">Phân bổ dựa trên nhịp sinh học tập trung cao độ của bạn.</p>
+                                    </div>
+                                    <span class="px-3 py-1.5 rounded-xl bg-primary-50 dark:bg-primary-950 text-primary-600 dark:text-primary-300 text-xs font-bold">Tuần này</span>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div class="p-4 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50">
+                                        <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase">Sáng sớm (05:30 - 07:00)</span>
+                                        <h3 class="font-bold text-base mt-1">Học từ vựng & Lý thuyết</h3>
+                                        <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Não bộ ghi nhớ ngắn hạn tốt nhất. Ôn 30 từ vựng IELTS & công thức Vật Lý.</p>
+                                    </div>
+                                    <div class="p-4 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/50">
+                                        <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase">Chiều (14:30 - 17:00)</span>
+                                        <h3 class="font-bold text-base mt-1">Tư duy Logic & Giải bài tập</h3>
+                                        <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Chuyên đề Hàm số & Tích phân vận dụng cao (2 Pomodoro).</p>
+                                    </div>
+                                    <div class="p-4 rounded-2xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-100 dark:border-amber-900/50">
+                                        <span class="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase">Tối (20:00 - 22:00)</span>
+                                        <h3 class="font-bold text-base mt-1">Luyện đề bấm giờ thực chiến</h3>
+                                        <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Giải 1 đề thi thử chuẩn cấu trúc Bộ GD&ĐT và chữa lỗi sai.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- VIEW: RESOURCE LIBRARY (Tab Switchable) -->
+                        <div id="view-library" class="hidden space-y-6">
+                            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/70 dark:border-slate-800 shadow-soft">
+                                <h2 class="text-xl font-bold mb-1">Thư viện tài liệu tuyển chọn</h2>
+                                <p class="text-xs text-slate-500 mb-6">Tài liệu được đề xuất tự động khớp với lộ trình ôn thi hiện tại của bạn.</p>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-start gap-4 hover:border-primary-400 transition">
+                                        <div class="w-11 h-11 rounded-xl bg-primary-100 dark:bg-primary-950 text-primary-600 flex items-center justify-center shrink-0">
+                                            <i data-lucide="file-text" class="w-5 h-5"></i>
+                                        </div>
+                                        <div>
+                                            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-primary-50 dark:bg-primary-900/50 text-primary-600">Toán Học</span>
+                                            <h4 class="font-bold text-sm mt-1">Tổng hợp 50 dạng bài Hàm số & Đồ thị</h4>
+                                            <p class="text-xs text-slate-500 mt-1">PDF • 128 trang • Có lời giải chi tiết từng bước</p>
+                                        </div>
+                                    </div>
+                                    <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-start gap-4 hover:border-emerald-400 transition">
+                                        <div class="w-11 h-11 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center shrink-0">
+                                            <i data-lucide="headphones" class="w-5 h-5"></i>
+                                        </div>
+                                        <div>
+                                            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-900/50 text-emerald-600">Tiếng Anh</span>
+                                            <h4 class="font-bold text-sm mt-1">Bộ 600 Collocations & Idioms trọng tâm</h4>
+                                            <p class="text-xs text-slate-500 mt-1">Flashcard + Audio • Tích hợp lặp lại ngắt quãng</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- VIEW: ANALYTICS (Tab Switchable) -->
+                        <div id="view-analytics" class="hidden space-y-6">
+                            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/70 dark:border-slate-800 shadow-soft">
+                                <h2 class="text-xl font-bold mb-1">Phân tích hiệu suất học tập 7 ngày qua</h2>
+                                <p class="text-xs text-slate-500 mb-6">Thời lượng tập trung thực tế qua các phiên Pomodoro.</p>
+                                <div class="flex items-end justify-between gap-3 h-48 pt-6 px-4 bg-slate-50 dark:bg-slate-800/40 rounded-2xl">
+                                    <div class="flex-1 flex flex-col items-center gap-2">
+                                        <div class="w-full max-w-[36px] bg-primary-500/80 rounded-t-lg h-24"></div>
+                                        <span class="text-xs font-medium text-slate-500">T2 (2.5h)</span>
+                                    </div>
+                                    <div class="flex-1 flex flex-col items-center gap-2">
+                                        <div class="w-full max-w-[36px] bg-primary-500/80 rounded-t-lg h-32"></div>
+                                        <span class="text-xs font-medium text-slate-500">T3 (3.5h)</span>
+                                    </div>
+                                    <div class="flex-1 flex flex-col items-center gap-2">
+                                        <div class="w-full max-w-[36px] bg-primary-500/80 rounded-t-lg h-20"></div>
+                                        <span class="text-xs font-medium text-slate-500">T4 (2.0h)</span>
+                                    </div>
+                                    <div class="flex-1 flex flex-col items-center gap-2">
+                                        <div class="w-full max-w-[36px] bg-emerald-500 rounded-t-lg h-36"></div>
+                                        <span class="text-xs font-bold text-emerald-600">T5 (4.0h)</span>
+                                    </div>
+                                    <div class="flex-1 flex flex-col items-center gap-2">
+                                        <div class="w-full max-w-[36px] bg-primary-500/80 rounded-t-lg h-28"></div>
+                                        <span class="text-xs font-medium text-slate-500">T6 (3.0h)</span>
+                                    </div>
+                                    <div class="flex-1 flex flex-col items-center gap-2">
+                                        <div class="w-full max-w-[36px] bg-primary-500 rounded-t-lg h-32"></div>
+                                        <span class="text-xs font-medium text-slate-500">T7 (3.5h)</span>
+                                    </div>
+                                    <div class="flex-1 flex flex-col items-center gap-2">
+                                        <div class="w-full max-w-[36px] bg-slate-300 dark:bg-slate-700 rounded-t-lg h-10"></div>
+                                        <span class="text-xs font-medium text-slate-500">CN</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- VIEW: ADMIN FEEDBACK (Gửi góp ý / Báo lỗi / Lịch sử phản hồi) -->
+                        <div id="view-feedback" class="hidden space-y-6">
+                            <!-- Banner Header -->
+                            <div class="rounded-2xl bg-gradient-to-r from-[#0D2A4D] via-primary-800 to-emerald-700 p-6 text-white shadow-soft relative overflow-hidden">
+                                <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                    <div>
+                                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-emerald-300 text-xs font-bold mb-2">
+                                            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                                            <span>Trung tâm Hỗ trợ & Góp ý StudyFlow</span>
+                                        </div>
+                                        <h2 class="text-xl sm:text-2xl font-extrabold">Gửi phản hồi trực tiếp cho Admin</h2>
+                                        <p class="text-xs sm:text-sm text-slate-200 mt-1 max-w-xl">Mọi đóng góp về giao diện, báo lỗi hệ thống hay đề xuất lộ trình môn học mới đều giúp StudyFlow hoàn thiện hơn mỗi ngày.</p>
+                                    </div>
+                                    <div class="shrink-0 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 text-center">
+                                        <p class="text-[11px] uppercase tracking-wider text-slate-300 font-semibold">Thời gian phản hồi TB</p>
+                                        <p class="text-lg font-extrabold text-emerald-300 mt-0.5">&lt; 2 giờ làm việc</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Form Gửi Phản Hồi Mới -->
+                            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/70 dark:border-slate-800 shadow-soft">
+                                <div class="flex items-center justify-between mb-5 pb-4 border-b border-slate-100 dark:border-slate-800">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="w-9 h-9 rounded-xl bg-primary-50 dark:bg-primary-950 text-primary-600 dark:text-primary-400 flex items-center justify-center">
+                                            <i data-lucide="send" class="w-4 h-4"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="font-bold text-base text-slate-900 dark:text-white">Tạo phiếu phản hồi mới</h3>
+                                            <p class="text-xs text-slate-500">Điền thông tin chi tiết bên dưới để gửi tới ban quản trị</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <form onsubmit="submitAdminFeedback(event)" class="space-y-5">
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <!-- Phân loại phản hồi -->
+                                        <div>
+                                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Phân loại phản hồi</label>
+                                            <select id="fb-category" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:ring-2 focus:ring-primary-500 outline-none">
+                                                <option value="Góp ý giao diện">🎨 Góp ý giao diện & Trải nghiệm</option>
+                                                <option value="Báo lỗi hệ thống">🐞 Báo lỗi hệ thống / Kỹ thuật</option>
+                                                <option value="Đề xuất tính năng mới">💡 Đề xuất tính năng mới</option>
+                                                <option value="Yêu cầu lộ trình môn học">📚 Yêu cầu lộ trình môn học mới</option>
+                                            </select>
+                                        </div>
+
+                                        <!-- Đánh giá mức độ hài lòng (1-5 sao tương tác) -->
+                                        <div>
+                                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Mức độ hài lòng với StudyFlow</label>
+                                            <div class="flex items-center justify-between px-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                                                <div class="flex items-center gap-1.5" id="fb-star-container">
+                                                    <button type="button" onclick="setFeedbackRating(1)" data-star="1" class="fb-star-btn text-amber-400 hover:scale-110 transition"><i data-lucide="star" class="w-5 h-5 fill-current"></i></button>
+                                                    <button type="button" onclick="setFeedbackRating(2)" data-star="2" class="fb-star-btn text-amber-400 hover:scale-110 transition"><i data-lucide="star" class="w-5 h-5 fill-current"></i></button>
+                                                    <button type="button" onclick="setFeedbackRating(3)" data-star="3" class="fb-star-btn text-amber-400 hover:scale-110 transition"><i data-lucide="star" class="w-5 h-5 fill-current"></i></button>
+                                                    <button type="button" onclick="setFeedbackRating(4)" data-star="4" class="fb-star-btn text-amber-400 hover:scale-110 transition"><i data-lucide="star" class="w-5 h-5 fill-current"></i></button>
+                                                    <button type="button" onclick="setFeedbackRating(5)" data-star="5" class="fb-star-btn text-amber-400 hover:scale-110 transition"><i data-lucide="star" class="w-5 h-5 fill-current"></i></button>
+                                                </div>
+                                                <span id="fb-rating-label" class="text-xs font-bold text-amber-600 dark:text-amber-400">5/5 - Rất hài lòng</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Tiêu đề -->
+                                    <div>
+                                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Tiêu đề phản hồi</label>
+                                        <input type="text" id="fb-title" required placeholder="VD: Đề xuất thêm lộ trình ôn thi Đánh giá năng lực ĐHQG Hà Nội (HSA)..." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:ring-2 focus:ring-primary-500 outline-none">
+                                    </div>
+
+                                    <!-- Nội dung chi tiết -->
+                                    <div>
+                                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Nội dung chi tiết</label>
+                                        <textarea id="fb-content" rows="4" required placeholder="Mô tả chi tiết ý kiến đóng góp, các bước tái hiện lỗi hoặc môn học bạn mong muốn Admin cập nhật..." class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-primary-500 outline-none resize-none"></textarea>
+                                    </div>
+
+                                    <!-- Tùy chọn ẩn danh & Nút gửi -->
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+                                        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                                            <input type="checkbox" id="fb-anonymous" class="w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500 accent-primary-600">
+                                            <span class="text-xs font-medium text-slate-600 dark:text-slate-300">Gửi dưới chế độ ẩn danh (Không hiển thị tên & email tài khoản)</span>
+                                        </label>
+
+                                        <button type="submit" class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#0D2A4D] via-primary-600 to-emerald-600 hover:opacity-95 text-white text-sm font-bold shadow-glow transition transform active:scale-95">
+                                            <i data-lucide="send" class="w-4 h-4"></i>
+                                            <span>Gửi phản hồi ngay</span>
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <!-- Lịch sử phản hồi của bạn -->
+                            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/70 dark:border-slate-800 shadow-soft">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                                    <div>
+                                        <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+                                            <span>Lịch sử phản hồi của bạn</span>
+                                            <span id="fb-history-total-badge" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">2 phiếu</span>
+                                        </h3>
+                                        <p class="text-xs text-slate-500 mt-0.5">Theo dõi trạng thái xử lý và câu trả lời trực tiếp từ đội ngũ Admin StudyFlow.</p>
+                                    </div>
+                                </div>
+
+                                <div id="feedback-history-list" class="space-y-4">
+                                    <!-- Dynamically rendered via JS -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- VIEW: SETTINGS (Tab Switchable) -->
+                        <div id="view-settings" class="hidden space-y-6">
+                            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/70 dark:border-slate-800 shadow-soft space-y-4">
+                                <h2 class="text-xl font-bold">Cài đặt trải nghiệm StudyFlow</h2>
+                                <div class="flex items-center justify-between py-3 border-b border-slate-100 dark:border-slate-800">
+                                    <div>
+                                        <p class="font-semibold text-sm">Giao diện tối (Dark Mode)</p>
+                                        <p class="text-xs text-slate-500">Bảo vệ mắt khi ôn thi vào ban đêm</p>
+                                    </div>
+                                    <button onclick="toggleDarkMode()" class="px-4 py-2 rounded-xl bg-primary-600 text-white text-xs font-semibold">Chuyển đổi giao diện</button>
+                                </div>
+                                <div class="flex items-center justify-between py-3">
+                                    <div>
+                                        <p class="font-semibold text-sm">Khôi phục dữ liệu mẫu mặc định</p>
+                                        <p class="text-xs text-slate-500">Đặt lại toàn bộ tiến độ và lộ trình về trạng thái ban đầu</p>
+                                    </div>
+                                    <button onclick="resetDemoData()" class="px-4 py-2 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-semibold">Đặt lại dữ liệu</button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- RIGHT UTILITY PANEL (4 cols on XL) -->
+                    <div class="xl:col-span-4 space-y-6">
+                        
+                        <!-- WIDGET 1: POMODORO FOCUS TIMER -->
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/70 dark:border-slate-800 shadow-soft">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-8 h-8 rounded-lg bg-primary-50 dark:bg-primary-950 text-primary-600 dark:text-primary-400 flex items-center justify-center">
+                                        <i data-lucide="timer" class="w-4 h-4"></i>
+                                    </div>
+                                    <h3 class="font-bold text-base">Pomodoro Tập Trung</h3>
+                                </div>
+                                <span id="pomo-session-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">Phiên #1</span>
+                            </div>
+
+                            <!-- Mode Switcher Pills -->
+                            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 mb-6">
+                                <button onclick="setPomodoroMode('focus')" id="btn-mode-focus" class="py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm transition">
+                                    Tập trung (25p)
+                                </button>
+                                <button onclick="setPomodoroMode('break')" id="btn-mode-break" class="py-1.5 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition">
+                                    Nghỉ ngắn (5p)
+                                </button>
+                            </div>
+
+                            <!-- Circular Timer Display -->
+                            <div class="relative w-48 h-48 mx-auto flex items-center justify-center mb-6">
+                                <svg class="w-full h-full" viewBox="0 0 120 120">
+                                    <circle class="text-slate-100 dark:text-slate-800 stroke-current" stroke-width="8" fill="transparent" r="52" cx="60" cy="60"/>
+                                    <circle id="pomo-progress-ring" class="text-primary-600 dark:text-primary-500 progress-ring__circle stroke-current" stroke-width="8" stroke-linecap="round" fill="transparent" r="52" cx="60" cy="60" stroke-dasharray="326.72" stroke-dashoffset="0"/>
+                                </svg>
+                                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                                    <span id="pomo-time-display" class="text-4xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-white">25:00</span>
+                                    <span id="pomo-status-text" class="text-xs font-medium text-slate-400 mt-1">Sẵn sàng bứt phá</span>
+                                </div>
+                            </div>
+
+                            <!-- Current Focus Task Selector -->
+                            <div class="mb-4">
+                                <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60 text-xs">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                                    <span class="text-slate-500">Đang ôn:</span>
+                                    <span id="pomo-active-task" class="font-semibold text-slate-800 dark:text-slate-200 truncate">Chuyên đề Cực trị Hàm số</span>
+                                </div>
+                            </div>
+
+                            <!-- Timer Controls -->
+                            <div class="flex items-center justify-center gap-3">
+                                <button onclick="togglePomodoro()" id="pomo-start-btn" class="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-bold shadow-glow transition">
+                                    <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                                    <span>Bắt đầu</span>
+                                </button>
+                                <button onclick="resetPomodoro()" title="Đặt lại đồng hồ" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+                                    <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- WIDGET 2: TODAY'S SMART REMINDERS -->
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/70 dark:border-slate-800 shadow-soft">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                                        <i data-lucide="calendar-check" class="w-4 h-4"></i>
+                                    </div>
+                                    <h3 class="font-bold text-base">Lịch nhắc nhở hôm nay</h3>
+                                </div>
+                                <span class="text-xs font-semibold text-slate-400">Hôm nay</span>
+                            </div>
+
+                            <div class="space-y-3" id="today-reminders-list">
+                                <!-- Reminder Item 1 -->
+                                <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+                                    <div class="px-2 py-1 rounded-lg bg-primary-100 dark:bg-primary-950 text-primary-700 dark:text-primary-300 text-xs font-bold shrink-0">
+                                        19:30
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">Giải đề thi thử Toán Sở Hà Nội</p>
+                                        <p class="text-xs text-slate-500 mt-0.5">90 phút • Bấm giờ nghiêm túc</p>
+                                    </div>
+                                </div>
+
+                                <!-- Reminder Item 2 -->
+                                <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+                                    <div class="px-2 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-bold shrink-0">
+                                        21:15
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">Ôn tập 25 Phrasal Verbs & Collocations</p>
+                                        <p class="text-xs text-slate-500 mt-0.5">30 phút • Tiếng Anh</p>
+                                    </div>
+                                </div>
+
+                                <!-- Reminder Item 3 -->
+                                <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+                                    <div class="px-2 py-1 rounded-lg bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 text-xs font-bold shrink-0">
+                                        22:00
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">Ghi chép sổ tay lỗi sai & Lên kế hoạch mai</p>
+                                        <p class="text-xs text-slate-500 mt-0.5">15 phút • Tổng kết ngày</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Quick Add Reminder Input -->
+                            <form onsubmit="addQuickReminder(event)" class="mt-4 flex gap-2">
+                                <input type="text" id="new-reminder-input" placeholder="Thêm nhắc nhở nhanh..." class="flex-1 px-3 py-2 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-primary-500 outline-none">
+                                <button type="submit" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                                    Thêm
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- WIDGET 3: SUBJECT MASTERY BREAKDOWN -->
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/70 dark:border-slate-800 shadow-soft">
+                            <h3 class="font-bold text-base mb-4">Mức độ sẵn sàng theo môn</h3>
+                            <div id="subject-progress-list" class="space-y-4">
+                                <!-- Dynamically updated based on roadmap tasks -->
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL 1: CREATE NEW PERSONALIZED ROADMAP (+ Tạo lộ trình mới) -->
+    <div id="roadmap-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div class="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-gradient-to-r from-primary-600/10 to-emerald-500/10">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-primary-600 text-white flex items-center justify-center">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Thiết lập lộ trình ôn thi mới</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Hệ thống tự động chia giai đoạn theo quỹ thời gian của bạn</p>
+                    </div>
+                </div>
+                <button onclick="closeRoadmapModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="generateCustomRoadmap(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Tên mục tiêu / Kỳ thi</label>
+                    <input type="text" id="modal-exam-name" required value="Kỳ thi THPT Quốc Gia 2027" placeholder="VD: IELTS 8.0, Thi cuối kỳ Giải tích..." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:ring-2 focus:ring-primary-500 outline-none">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Ngày thi dự kiến</label>
+                        <input type="date" id="modal-exam-date" required value="2027-06-26" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:ring-2 focus:ring-primary-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Điểm số mục tiêu</label>
+                        <input type="text" id="modal-target-score" required value="28.0 điểm" placeholder="VD: 8.0 IELTS, 9.0/10" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:ring-2 focus:ring-primary-500 outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Các môn học trọng tâm (ngăn cách bởi dấu phẩy)</label>
+                    <input type="text" id="modal-subjects" required value="Toán Học, Vật Lý, Tiếng Anh" placeholder="VD: Listening, Reading, Writing, Speaking" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:ring-2 focus:ring-primary-500 outline-none">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Số giờ rảnh học / ngày</label>
+                        <input type="number" step="0.5" min="1" max="14" id="modal-hours-per-day" required value="4" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:ring-2 focus:ring-primary-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Trình độ xuất phát</label>
+                        <select id="modal-level" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:ring-2 focus:ring-primary-500 outline-none">
+                            <option value="Mất gốc (Tăng cường căn bản)">Mất gốc (Tăng cường căn bản)</option>
+                            <option value="Trung bình - Khá" selected>Trung bình - Khá</option>
+                            <option value="Khá - Giỏi (Chuyên sâu luyện đề)">Khá - Giỏi (Chuyên sâu luyện đề)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="pt-3 flex items-center justify-end gap-3">
+                    <button type="button" onclick="closeRoadmapModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Hủy bỏ</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-primary-600 to-emerald-600 hover:from-primary-700 hover:to-emerald-700 text-white text-sm font-bold shadow-glow transition">
+                        ✨ Sinh lộ trình tự động
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: ADD SINGLE TASK TO PHASE -->
+    <div id="add-task-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold">Thêm nhiệm vụ ôn tập</h3>
+                <button onclick="closeAddTaskModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="handleAddTask(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Nội dung bài học / Nhiệm vụ</label>
+                    <input type="text" id="new-task-title" required placeholder="VD: Hoàn thành 30 câu trắc nghiệm Số phức" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:ring-2 focus:ring-primary-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Giai đoạn</label>
+                        <select id="new-task-phase" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
+                            <option value="0">Chặng 1: Nền tảng</option>
+                            <option value="1">Chặng 2: Luyện đề</option>
+                            <option value="2">Chặng 3: Tổng ôn</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Môn học</label>
+                        <input type="text" id="new-task-subject" required value="Toán Học" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Độ ưu tiên</label>
+                    <select id="new-task-priority" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
+                        <option value="Cao">🔥 Ưu tiên Cao</option>
+                        <option value="Trung bình" selected>⚡ Trung bình</option>
+                        <option value="Cơ bản">🌿 Cơ bản</option>
+                    </select>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAddTaskModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100">Hủy</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-primary-600 text-white text-xs font-bold hover:bg-primary-700">Lưu nhiệm vụ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- APPLICATION LOGIC -->
+    <script>
+        // ==========================================
+        // 1. STATE & PRESET DATA
+        // ==========================================
+        const PRESET_ROADMAPS = {
+            thpt: {
+                title: "Lộ trình: Chinh phục THPT Quốc Gia 27.5+",
+                subtitle: "Tự động phân bổ 3.5 giờ/ngày • Khối A01 (Toán - Vật Lý - Tiếng Anh)",
+                daysLeft: 86,
+                examDateLabel: "Thi dự kiến: 26/06/2027",
+                targetScore: "27.5",
+                targetUnit: "điểm (Khối A01)",
+                hoursGoal: 24,
+                phases: [
+                    {
+                        id: "phase-1",
+                        name: "Chặng 1: Xây dựng Nền tảng & Chuyên đề trọng tâm",
+                        period: "Tuần 1 - Tuần 5",
+                        badgeColor: "indigo",
+                        description: "Nắm chắc 100% kiến thức sách giáo khoa và các dạng bài nhận biết - thông hiểu.",
+                        tasks: [
+                            { id: "t1", title: "Chuyên đề Khảo sát hàm số & Cực trị (8+)", subject: "Toán Học", priority: "Cao", duration: "4 giờ", completed: true },
+                            { id: "t2", title: "Dao động điều hòa & Con lắc lò xo", subject: "Vật Lý", priority: "Cao", duration: "3.5 giờ", completed: true },
+                            { id: "t3", title: "Hệ thống 12 thì & Câu điều kiện nâng cao", subject: "Tiếng Anh", priority: "Trung bình", duration: "2.5 giờ", completed: true }
+                        ]
+                    },
+                    {
+                        id: "phase-2",
+                        name: "Chặng 2: Luyện đề thực chiến & Bứt phá điểm 8-9",
+                        period: "Tuần 6 - Tuần 10",
+                        badgeColor: "emerald",
+                        description: "Rèn phản xạ giải nhanh trắc nghiệm dưới áp lực thời gian và xử lý câu vận dụng.",
+                        tasks: [
+                            { id: "t4", title: "Chuyên đề Nguyên hàm - Tích phân ứng dụng", subject: "Toán Học", priority: "Cao", duration: "5 giờ", completed: false },
+                            { id: "t5", title: "Dòng điện xoay chiều & Mạch RLC mắc nối tiếp", subject: "Vật Lý", priority: "Cao", duration: "4.5 giờ", completed: false },
+                            { id: "t6", title: "Luyện kỹ năng Đọc hiểu (Reading Comprehension 7 câu)", subject: "Tiếng Anh", priority: "Trung bình", duration: "3 giờ", completed: false }
+                        ]
+                    },
+                    {
+                        id: "phase-3",
+                        name: "Chặng 3: Tổng ôn toàn diện & Chống sai ngu",
+                        period: "Tuần 11 - Tuần 12",
+                        badgeColor: "amber",
+                        description: "Rà soát sổ tay lỗi sai, luyện bộ đề tinh túy chuẩn cấu trúc mới nhất.",
+                        tasks: [
+                            { id: "t7", title: "Tổng ôn 40 câu đầu đề Toán (Đảm bảo 8.0 tuyệt đối)", subject: "Toán Học", priority: "Cao", duration: "3 giờ", completed: false },
+                            { id: "t8", title: "Giải 5 đề thi thử Sở GD&ĐT Hà Nội & TP.HCM", subject: "Vật Lý", priority: "Trung bình", duration: "4 giờ", completed: false },
+                            { id: "t9", title: "Tổng hợp 300 Collocations & Idioms hay gặp nhất", subject: "Tiếng Anh", priority: "Cơ bản", duration: "2 giờ", completed: false }
+                        ]
+                    }
+                ]
+            },
+            ielts: {
+                title: "Lộ trình: Chinh phục IELTS Academic 8.0",
+                subtitle: "Tự động phân bổ 3.0 giờ/ngày • Tập trung 4 kỹ năng chuyên sâu",
+                daysLeft: 60,
+                examDateLabel: "Thi IDP/BC: 30/05/2027",
+                targetScore: "8.0",
+                targetUnit: "Overall Band",
+                hoursGoal: 21,
+                phases: [
+                    {
+                        id: "phase-1",
+                        name: "Chặng 1: Chuẩn hóa Ngữ pháp & Từ vựng học thuật",
+                        period: "Tuần 1 - Tuần 3",
+                        badgeColor: "indigo",
+                        description: "Xây dựng vốn từ C1 và cấu trúc câu phức cho Writing & Speaking.",
+                        tasks: [
+                            { id: "i1", title: "Thành thạo cấu trúc Writing Task 1 (Line, Bar, Table)", subject: "Writing", priority: "Cao", duration: "4 giờ", completed: true },
+                            { id: "i2", title: "Luyện nghe chép chính tả Section 1 & 2 (Cam 15-18)", subject: "Listening", priority: "Trung bình", duration: "3 giờ", completed: true },
+                            { id: "i3", title: "Kỹ thuật Skimming & Scanning cho True/False/Not Given", subject: "Reading", priority: "Cao", duration: "3.5 giờ", completed: false }
+                        ]
+                    },
+                    {
+                        id: "phase-2",
+                        name: "Chặng 2: Luyện đề Cambridge & Triển khai ý tưởng",
+                        period: "Tuần 4 - Tuần 6",
+                        badgeColor: "emerald",
+                        description: "Giải trọn bộ Cambridge IELTS 16-19 và luyện Speaking Part 2 theo bộ đề dự đoán.",
+                        tasks: [
+                            { id: "i4", title: "Viết 6 bài Essay Task 2 (Opinion & Discussion)", subject: "Writing", priority: "Cao", duration: "6 giờ", completed: false },
+                            { id: "i5", title: "Luyện bộ 30 chủ đề Speaking Part 2 & 3 Quý mới", subject: "Speaking", priority: "Cao", duration: "4 giờ", completed: false },
+                            { id: "i6", title: "Xử lý dạng bài Matching Headings trong Reading", subject: "Reading", priority: "Trung bình", duration: "3 giờ", completed: false }
+                        ]
+                    },
+                    {
+                        id: "phase-3",
+                        name: "Chặng 3: Thi thử Mock Test & Tinh chỉnh chiến thuật",
+                        period: "Tuần 7 - Tuần 8",
+                        badgeColor: "amber",
+                        description: "Mô phỏng phòng thi thật 100% và tối ưu phản xạ trả lời tự nhiên.",
+                        tasks: [
+                            { id: "i7", title: "Full Mock Test 4 kỹ năng bấm giờ nghiêm ngặt", subject: "Listening", priority: "Cao", duration: "3 giờ", completed: false },
+                            { id: "i8", title: "Mock Speaking 1-1 & Chỉnh phát âm, ngữ điệu", subject: "Speaking", priority: "Cao", duration: "2 giờ", completed: false }
+                        ]
+                    }
+                ]
+            },
+            cs: {
+                title: "Lộ trình: Lập trình Web & Thuật toán Đại học",
+                subtitle: "Tự động phân bổ 3.5 giờ/ngày • Mục tiêu A+ (9.5/10)",
+                daysLeft: 45,
+                examDateLabel: "Thi cuối kỳ: 15/05/2027",
+                targetScore: "9.5",
+                targetUnit: "điểm (Hệ 10)",
+                hoursGoal: 25,
+                phases: [
+                    {
+                        id: "phase-1",
+                        name: "Chặng 1: Nền tảng Cấu trúc dữ liệu & JavaScript ES6+",
+                        period: "Tuần 1 - Tuần 2",
+                        badgeColor: "indigo",
+                        description: "Nắm vững độ phức tạp thuật toán Big-O và lập trình bất đồng bộ.",
+                        tasks: [
+                            { id: "c1", title: "Ôn tập Stack, Queue, Linked List & Binary Tree", subject: "Giải thuật", priority: "Cao", duration: "4 giờ", completed: true },
+                            { id: "c2", title: "Thực hành DOM Manipulation, Fetch API & Async/Await", subject: "Web Frontend", priority: "Cao", duration: "3.5 giờ", completed: false }
+                        ]
+                    },
+                    {
+                        id: "phase-2",
+                        name: "Chặng 2: Luyện giải LeetCode & Xây dựng Mini Project",
+                        period: "Tuần 3 - Tuần 5",
+                        badgeColor: "emerald",
+                        description: "Giải 50 bài tập lập trình cốt lõi và hoàn thiện đồ án môn học.",
+                        tasks: [
+                            { id: "c3", title: "Giải 25 bài Quy hoạch động & Tìm kiếm nhị phân", subject: "Giải thuật", priority: "Cao", duration: "6 giờ", completed: false },
+                            { id: "c4", title: "Thiết kế RESTful API & Kết nối cơ sở dữ liệu", subject: "Backend", priority: "Trung bình", duration: "5 giờ", completed: false }
+                        ]
+                    },
+                    {
+                        id: "phase-3",
+                        name: "Chặng 3: Tổng ôn lý thuyết & Thi thực hành trên máy",
+                        period: "Tuần 6",
+                        badgeColor: "amber",
+                        description: "Ôn tập câu hỏi vấn đáp và tối ưu hiệu năng mã nguồn.",
+                        tasks: [
+                            { id: "c5", title: "Tổng ôn 100 câu trắc nghiệm Hệ điều hành & Mạng", subject: "Lý thuyết CS", priority: "Trung bình", duration: "3 giờ", completed: false }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        // Active Roadmap State
+        let currentRoadmap = JSON.parse(JSON.stringify(PRESET_ROADMAPS.thpt));
+        let streakCount = 14;
+        let checkedInToday = false;
+
+        // ==========================================
+        // 2. RENDER ROADMAP & REAL-TIME PROGRESS
+        // ==========================================
+        function renderRoadmap() {
+            const container = document.getElementById('roadmap-phases-container');
+            const subjectFilter = document.getElementById('subject-filter-select').value;
+            const searchQuery = document.getElementById('task-search-input').value.toLowerCase().trim();
+
+            document.getElementById('roadmap-main-title').textContent = currentRoadmap.title;
+            document.getElementById('roadmap-subtitle').textContent = currentRoadmap.subtitle;
+
+            // Update Subject Filter Dropdown options dynamically
+            updateSubjectDropdown();
+
+            container.innerHTML = '';
+
+            currentRoadmap.phases.forEach((phase, phaseIndex) => {
+                // Filter tasks inside this phase
+                const filteredTasks = phase.tasks.filter(task => {
+                    const matchSubject = subjectFilter === 'ALL' || task.subject === subjectFilter;
+                    const matchSearch = !searchQuery || 
+                        task.title.toLowerCase().includes(searchQuery) || 
+                        task.subject.toLowerCase().includes(searchQuery);
+                    return matchSubject && matchSearch;
+                });
+
+                const completedInPhase = phase.tasks.filter(t => t.completed).length;
+                const totalInPhase = phase.tasks.length;
+                const phasePercent = totalInPhase === 0 ? 0 : Math.round((completedInPhase / totalInPhase) * 100);
+
+                // Badge styling map
+                const colorMap = {
+                    indigo: {
+                        dot: 'bg-primary-600 ring-primary-100 dark:ring-primary-950',
+                        badge: 'bg-primary-50 text-primary-700 dark:bg-primary-950/80 dark:text-primary-300',
+                        bar: 'bg-primary-600'
+                    },
+                    emerald: {
+                        dot: 'bg-emerald-500 ring-emerald-100 dark:ring-emerald-950',
+                        badge: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300',
+                        bar: 'bg-emerald-500'
+                    },
+                    amber: {
+                        dot: 'bg-amber-500 ring-amber-100 dark:ring-amber-950',
+                        badge: 'bg-amber-50 text-amber-700 dark:bg-amber-950/80 dark:text-amber-300',
+                        bar: 'bg-amber-500'
+                    }
+                };
+                const style = colorMap[phase.badgeColor] || colorMap.indigo;
+
+                const phaseHTML = `
+                    <div class="relative pl-6 sm:pl-8 border-l-2 border-slate-200 dark:border-slate-800 last:border-l-transparent">
+                        <!-- Timeline Node Dot -->
+                        <span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full ${style.dot} ring-4"></span>
+
+                        <!-- Phase Header -->
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="font-bold text-base text-slate-900 dark:text-white">${phase.name}</h3>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${style.badge}">${phase.period}</span>
+                                </div>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${phase.description}</p>
+                            </div>
+                            <div class="flex items-center gap-2.5 shrink-0">
+                                <span class="text-xs font-bold text-slate-600 dark:text-slate-300">${completedInPhase}/${totalInPhase} xong</span>
+                                <div class="w-20 h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                                    <div class="h-full ${style.bar} transition-all duration-300" style="width: ${phasePercent}%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Task List -->
+                        <div class="space-y-2.5 mt-4">
+                            ${filteredTasks.length === 0 ? `
+                                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 text-center text-xs text-slate-400">
+                                    Không có nhiệm vụ nào khớp với bộ lọc hiện tại.
+                                </div>
+                            ` : filteredTasks.map(task => renderTaskCard(phaseIndex, task)).join('')}
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', phaseHTML);
+            });
+
+            updateAllKPIs();
+            lucide.createIcons();
+        }
+
+        function renderTaskCard(phaseIndex, task) {
+            const priorityStyles = {
+                'Cao': 'bg-rose-50 text-rose-600 border-rose-200/70 dark:bg-rose-950/50 dark:text-rose-400 dark:border-rose-800/50',
+                'Trung bình': 'bg-amber-50 text-amber-600 border-amber-200/70 dark:bg-amber-950/50 dark:text-amber-400 dark:border-amber-800/50',
+                'Cơ bản': 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'
+            };
+            const pBadge = priorityStyles[task.priority] || priorityStyles['Trung bình'];
+
+            return `
+                <div class="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border ${task.completed ? 'bg-slate-50/70 dark:bg-slate-800/30 border-slate-200/50 dark:border-slate-800/60' : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 hover:border-primary-400 dark:hover:border-primary-600'} transition-all">
+                    <label class="flex items-start sm:items-center gap-3.5 cursor-pointer flex-1 min-w-0">
+                        <input type="checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTaskCompletion(${phaseIndex}, '${task.id}')" class="task-checkbox mt-0.5 sm:mt-0 w-5 h-5 rounded-md border-slate-300 text-primary-600 focus:ring-primary-500 cursor-pointer accent-primary-600">
+                        <div class="flex-1 min-w-0 transition-opacity">
+                            <p class="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">${task.title}</p>
+                            <div class="flex flex-wrap items-center gap-2 mt-1">
+                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-primary-50 dark:bg-primary-950/70 text-primary-700 dark:text-primary-300">
+                                    <i data-lucide="book" class="w-3 h-3"></i> ${task.subject}
+                                </span>
+                                <span class="text-[11px] font-medium text-slate-400 flex items-center gap-1">
+                                    <i data-lucide="clock" class="w-3 h-3"></i> ${task.duration}
+                                </span>
+                            </div>
+                        </div>
+                    </label>
+
+                    <div class="flex items-center justify-between sm:justify-end gap-2 pl-8 sm:pl-0">
+                        <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full border ${pBadge}">
+                            ${task.priority}
+                        </span>
+                        <button onclick="setPomodoroTask('${task.title.replace(/'/g, "\\'")}')" title="Học nhiệm vụ này với Pomodoro" class="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-950 transition">
+                            <i data-lucide="play-circle" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleTaskCompletion(phaseIndex, taskId) {
+            const phase = currentRoadmap.phases[phaseIndex];
+            const task = phase.tasks.find(t => t.id === taskId);
+            if (task) {
+                task.completed = !task.completed;
+                if (task.completed) {
+                    showToast(`Tuyệt vời! Đã hoàn thành: "${task.title}"`, 'success');
+                }
+                renderRoadmap();
+            }
+        }
+
+        function updateAllKPIs() {
+            let totalTasks = 0;
+            let completedTasks = 0;
+            const subjectStats = {};
+
+            currentRoadmap.phases.forEach(phase => {
+                phase.tasks.forEach(task => {
+                    totalTasks++;
+                    if (task.completed) completedTasks++;
+
+                    if (!subjectStats[task.subject]) {
+                        subjectStats[task.subject] = { total: 0, completed: 0 };
+                    }
+                    subjectStats[task.subject].total++;
+                    if (task.completed) subjectStats[task.subject].completed++;
+                });
+            });
+
+            const percent = totalTasks === 0 ? 0 : Math.round((completedTasks / totalTasks) * 100);
+
+            // Update KPI Cards & Header
+            document.getElementById('kpi-days-left').textContent = currentRoadmap.daysLeft;
+            document.getElementById('kpi-exam-date-label').innerHTML = `<i data-lucide="calendar" class="w-3.5 h-3.5"></i> ${currentRoadmap.examDateLabel}`;
+            document.getElementById('kpi-progress-percent').textContent = `${percent}%`;
+            document.getElementById('kpi-progress-fraction').textContent = `${completedTasks}/${totalTasks} nhiệm vụ`;
+            document.getElementById('kpi-progress-bar').style.width = `${percent}%`;
+            document.getElementById('kpi-target-score').textContent = currentRoadmap.targetScore;
+            document.getElementById('kpi-target-unit').textContent = currentRoadmap.targetUnit;
+            document.getElementById('kpi-hours-goal').textContent = currentRoadmap.hoursGoal;
+            document.getElementById('header-completed-count').textContent = `${completedTasks}/${totalTasks}`;
+
+            // Celebrate if 100% completed!
+            if (totalTasks > 0 && completedTasks === totalTasks && typeof confetti === 'function') {
+                confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+                showToast('🎉 Chúc mừng! Bạn đã hoàn thành 100% lộ trình ôn thi!', 'success');
+            }
+
+            // Update Subject Mastery Widget on Right Panel
+            const subjectListEl = document.getElementById('subject-progress-list');
+            subjectListEl.innerHTML = '';
+            const barColors = ['bg-primary-600', 'bg-emerald-500', 'bg-amber-500', 'bg-rose-500'];
+            let colorIdx = 0;
+
+            Object.entries(subjectStats).forEach(([subject, stat]) => {
+                const subPercent = Math.round((stat.completed / stat.total) * 100);
+                const barClass = barColors[colorIdx % barColors.length];
+                colorIdx++;
+
+                subjectListEl.insertAdjacentHTML('beforeend', `
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1.5">
+                            <span class="text-slate-700 dark:text-slate-200">${subject}</span>
+                            <span class="text-slate-500">${subPercent}% (${stat.completed}/${stat.total})</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                            <div class="h-full ${barClass} rounded-full transition-all duration-500" style="width: ${subPercent}%"></div>
+                        </div>
+                    </div>
+                `);
+            });
+        }
+
+        function updateSubjectDropdown() {
+            const select = document.getElementById('subject-filter-select');
+            const currentVal = select.value;
+            const subjects = new Set();
+            currentRoadmap.phases.forEach(p => p.tasks.forEach(t => subjects.add(t.subject)));
+
+            select.innerHTML = '<option value="ALL">Tất cả các môn trong lộ trình</option>';
+            subjects.forEach(sub => {
+                const opt = document.createElement('option');
+                opt.value = sub;
+                opt.textContent = `Môn: ${sub}`;
+                select.appendChild(opt);
+            });
+
+            if ([...subjects].includes(currentVal)) {
+                select.value = currentVal;
+            }
+        }
+
+        // ==========================================
+        // 3. INTERACTIVE ROADMAP GENERATOR & PRESETS
+        // ==========================================
+        function applyQuickPreset() {
+            const presetKey = document.getElementById('quick-exam-preset').value;
+            const levelKey = document.getElementById('quick-level-select').value;
+
+            currentRoadmap = JSON.parse(JSON.stringify(PRESET_ROADMAPS[presetKey]));
+
+            const levelBadges = {
+                beginner: "Trình độ: Mất gốc (Tăng cường căn bản)",
+                intermediate: "Trình độ: Trung bình - Khá",
+                advanced: "Trình độ: Khá - Giỏi (Vận dụng cao)"
+            };
+            document.getElementById('kpi-current-level-badge').innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5"></i> ${levelBadges[levelKey]}`;
+
+            if (levelKey === 'beginner') {
+                currentRoadmap.phases[0].tasks.unshift({
+                    id: 'extra-base-' + Date.now(),
+                    title: "Hệ thống hóa toàn bộ kiến thức nền tảng cốt lõi",
+                    subject: currentRoadmap.phases[0].tasks[0].subject,
+                    priority: "Cao",
+                    duration: "5 giờ",
+                    completed: false
+                });
+            } else if (levelKey === 'advanced') {
+                currentRoadmap.phases[1].tasks.push({
+                    id: 'extra-adv-' + Date.now(),
+                    title: "Chinh phục chuyên đề Vận dụng cao (9.5 - 10 điểm)",
+                    subject: currentRoadmap.phases[0].tasks[0].subject,
+                    priority: "Cao",
+                    duration: "6 giờ",
+                    completed: false
+                });
+            }
+
+            document.getElementById('subject-filter-select').value = 'ALL';
+            renderRoadmap();
+            showToast('Đã cập nhật lộ trình cá nhân hóa theo lựa chọn của bạn!', 'info');
+        }
+
+        function generateCustomRoadmap(e) {
+            e.preventDefault();
+            const examName = document.getElementById('modal-exam-name').value.trim();
+            const examDateStr = document.getElementById('modal-exam-date').value;
+            const targetScore = document.getElementById('modal-target-score').value.trim();
+            const subjectsRaw = document.getElementById('modal-subjects').value;
+            const hoursPerDay = parseFloat(document.getElementById('modal-hours-per-day').value) || 3;
+            const level = document.getElementById('modal-level').value;
+
+            // Calculate countdown days
+            const today = new Date();
+            const targetDate = new Date(examDateStr);
+            const diffTime = targetDate - today;
+            const diffDays = Math.max(1, Math.ceil(diffTime / (1000 * 60 * 60 * 24)));
+
+            const formattedDate = targetDate.toLocaleDateString('vi-VN');
+            const subjects = subjectsRaw.split(',').map(s => s.trim()).filter(Boolean);
+            if (subjects.length === 0) subjects.push('Tổng hợp');
+
+            // Auto-generate 3 smart phases across the subjects
+            const phase1Tasks = subjects.map((sub, idx) => ({
+                id: `gen-p1-${idx}-${Date.now()}`,
+                title: `Nắm vững lý thuyết trọng tâm & Dạng bài cơ bản (${sub})`,
+                subject: sub,
+                priority: idx === 0 ? 'Cao' : 'Trung bình',
+                duration: `${Math.round(hoursPerDay * 2)} giờ`,
+                completed: false
+            }));
+
+            const phase2Tasks = subjects.map((sub, idx) => ({
+                id: `gen-p2-${idx}-${Date.now()}`,
+                title: `Luyện đề chuyên sâu & Xử lý câu hỏi phân hóa (${sub})`,
+                subject: sub,
+                priority: 'Cao',
+                duration: `${Math.round(hoursPerDay * 2.5)} giờ`,
+                completed: false
+            }));
+
+            const phase3Tasks = subjects.map((sub, idx) => ({
+                id: `gen-p3-${idx}-${Date.now()}`,
+                title: `Thi thử bấm giờ thực chiến & Rà soát lỗi sai (${sub})`,
+                subject: sub,
+                priority: 'Cao',
+                duration: `${Math.round(hoursPerDay * 1.5)} giờ`,
+                completed: false
+            }));
+
+            currentRoadmap = {
+                title: `Lộ trình: ${examName}`,
+                subtitle: `Tự động phân bổ ${hoursPerDay} giờ/ngày • ${level}`,
+                daysLeft: diffDays,
+                examDateLabel: `Ngày thi: ${formattedDate}`,
+                targetScore: targetScore,
+                targetUnit: "mục tiêu",
+                hoursGoal: Math.round(hoursPerDay * 7),
+                phases: [
+                    {
+                        id: "custom-p1",
+                        name: "Chặng 1: Xây dựng Nền tảng vững chắc",
+                        period: `40% quỹ thời gian đầu`,
+                        badgeColor: "indigo",
+                        description: "Hệ thống hóa toàn bộ lý thuyết cốt lõi và bài tập chuẩn.",
+                        tasks: phase1Tasks
+                    },
+                    {
+                        id: "custom-p2",
+                        name: "Chặng 2: Luyện đề & Tăng tốc kỹ năng",
+                        period: `40% quỹ thời gian giữa`,
+                        badgeColor: "emerald",
+                        description: "Thực hành giải đề theo chuyên đề và tối ưu tốc độ làm bài.",
+                        tasks: phase2Tasks
+                    },
+                    {
+                        id: "custom-p3",
+                        name: "Chặng 3: Tổng ôn nước rút về đích",
+                        period: `20% quỹ thời gian cuối`,
+                        badgeColor: "amber",
+                        description: "Luyện đề tổng hợp sát cấu trúc thật và giữ vững tâm lý.",
+                        tasks: phase3Tasks
+                    }
+                ]
+            };
+
+            document.getElementById('kpi-current-level-badge').innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5"></i> ${level}`;
+            closeRoadmapModal();
+            renderRoadmap();
+            switchTab('dashboard');
+            showToast(`✨ Đã tạo thành công lộ trình "${examName}"!`, 'success');
+        }
+
+        function handleAddTask(e) {
+            e.preventDefault();
+            const title = document.getElementById('new-task-title').value.trim();
+            const phaseIdx = parseInt(document.getElementById('new-task-phase').value, 10);
+            const subject = document.getElementById('new-task-subject').value.trim();
+            const priority = document.getElementById('new-task-priority').value;
+
+            if (!title) return;
+
+            currentRoadmap.phases[phaseIdx].tasks.push({
+                id: 'task-' + Date.now(),
+                title,
+                subject: subject || 'Tổng hợp',
+                priority,
+                duration: '2 giờ',
+                completed: false
+            });
+
+            document.getElementById('new-task-title').value = '';
+            closeAddTaskModal();
+            renderRoadmap();
+            showToast('Đã thêm nhiệm vụ mới vào lộ trình!', 'success');
+        }
+
+        function filterTasksBySearch() {
+            renderRoadmap();
+        }
+
+        // ==========================================
+        // 4. REAL WORKING POMODORO TIMER
+        // ==========================================
+        let pomoMode = 'focus'; // 'focus' | 'break'
+        let pomoDuration = 25 * 60;
+        let pomoRemaining = pomoDuration;
+        let pomoInterval = null;
+        let pomoRunning = false;
+        let pomoSessionsCompleted = 1;
+
+        const RING_CIRCUMFERENCE = 2 * Math.PI * 52; // 326.72
+
+        function updatePomodoroDisplay() {
+            const mins = Math.floor(pomoRemaining / 60);
+            const secs = pomoRemaining % 60;
+            document.getElementById('pomo-time-display').textContent = 
+                `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+            const ring = document.getElementById('pomo-progress-ring');
+            const progress = pomoRemaining / pomoDuration;
+            const offset = RING_CIRCUMFERENCE * (1 - progress);
+            ring.style.strokeDashoffset = offset;
+        }
+
+        function togglePomodoro() {
+            const btn = document.getElementById('pomo-start-btn');
+            const statusText = document.getElementById('pomo-status-text');
+
+            if (pomoRunning) {
+                clearInterval(pomoInterval);
+                pomoRunning = false;
+                btn.innerHTML = `<i data-lucide="play" class="w-4 h-4 fill-current"></i><span>Tiếp tục</span>`;
+                btn.classList.remove('bg-amber-500', 'hover:bg-amber-600');
+                btn.classList.add('bg-primary-600', 'hover:bg-primary-700');
+                statusText.textContent = 'Đang tạm dừng';
+            } else {
+                pomoRunning = true;
+                btn.innerHTML = `<i data-lucide="pause" class="w-4 h-4 fill-current"></i><span>Tạm dừng</span>`;
+                btn.classList.remove('bg-primary-600', 'hover:bg-primary-700');
+                btn.classList.add('bg-amber-500', 'hover:bg-amber-600');
+                statusText.textContent = pomoMode === 'focus' ? 'Đang tập trung cao độ...' : 'Đang nghỉ ngơi thư giãn...';
+
+                pomoInterval = setInterval(() => {
+                    if (pomoRemaining > 0) {
+                        pomoRemaining--;
+                        updatePomodoroDisplay();
+                    } else {
+                        clearInterval(pomoInterval);
+                        pomoRunning = false;
+                        if (pomoMode === 'focus') {
+                            pomoSessionsCompleted++;
+                            document.getElementById('pomo-session-badge').textContent = `Phiên #${pomoSessionsCompleted}`;
+                            showToast('🎉 Hoàn thành 25 phút tập trung! Hãy nghỉ ngơi 5 phút nhé.', 'success');
+                            setPomodoroMode('break');
+                        } else {
+                            showToast('⚡ Hết giờ nghỉ! Sẵn sàng cho phiên học tiếp theo.', 'info');
+                            setPomodoroMode('focus');
+                        }
+                    }
+                }, 1000);
+            }
+            lucide.createIcons();
+        }
+
+        function setPomodoroMode(mode) {
+            clearInterval(pomoInterval);
+            pomoRunning = false;
+            pomoMode = mode;
+
+            const focusBtn = document.getElementById('btn-mode-focus');
+            const breakBtn = document.getElementById('btn-mode-break');
+            const ring = document.getElementById('pomo-progress-ring');
+            const startBtn = document.getElementById('pomo-start-btn');
+
+            if (mode === 'focus') {
+                pomoDuration = 25 * 60;
+                focusBtn.className = "py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm transition";
+                breakBtn.className = "py-1.5 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition";
+                ring.classList.remove('text-emerald-500');
+                ring.classList.add('text-primary-600', 'dark:text-primary-500');
+                document.getElementById('pomo-status-text').textContent = 'Sẵn sàng bứt phá';
+            } else {
+                pomoDuration = 5 * 60;
+                breakBtn.className = "py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm transition";
+                focusBtn.className = "py-1.5 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition";
+                ring.classList.remove('text-primary-600', 'dark:text-primary-500');
+                ring.classList.add('text-emerald-500');
+                document.getElementById('pomo-status-text').textContent = 'Thư giãn mắt & uống nước';
+            }
+
+            pomoRemaining = pomoDuration;
+            startBtn.innerHTML = `<i data-lucide="play" class="w-4 h-4 fill-current"></i><span>Bắt đầu</span>`;
+            startBtn.className = "flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-bold shadow-glow transition";
+            updatePomodoroDisplay();
+            lucide.createIcons();
+        }
+
+        function resetPomodoro() {
+            setPomodoroMode(pomoMode);
+        }
+
+        function setPomodoroTask(taskName) {
+            document.getElementById('pomo-active-task').textContent = taskName;
+            showToast(`Đã chọn "${taskName}" cho đồng hồ Pomodoro!`, 'info');
+        }
+
+        // ==========================================
+        // 5. REMINDERS, STREAK, NAVIGATION & THEME
+        // ==========================================
+        function addQuickReminder(e) {
+            e.preventDefault();
+            const input = document.getElementById('new-reminder-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            const list = document.getElementById('today-reminders-list');
+            list.insertAdjacentHTML('beforeend', `
+                <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+                    <div class="px-2 py-1 rounded-lg bg-primary-100 dark:bg-primary-950 text-primary-700 dark:text-primary-300 text-xs font-bold shrink-0">
+                        ${timeStr}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">${text}</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Nhắc nhở cá nhân</p>
+                    </div>
+                </div>
+            `);
+
+            input.value = '';
+            showToast('Đã thêm lịch nhắc nhở mới!', 'success');
+        }
+
+        function checkInStreak() {
+            if (checkedInToday) {
+                showToast('Bạn đã điểm danh chuỗi học hôm nay rồi!', 'info');
+                return;
+            }
+            checkedInToday = true;
+            streakCount++;
+            document.getElementById('streak-count').textContent = streakCount;
+            const btn = document.getElementById('checkin-btn');
+            btn.textContent = 'Đã xong ✓';
+            btn.classList.remove('bg-amber-500', 'hover:bg-amber-600');
+            btn.classList.add('bg-emerald-500', 'cursor-default');
+
+            const dot = document.getElementById('today-dot');
+            dot.className = "w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px]";
+            dot.textContent = "✓";
+
+            showToast(`🔥 Tuyệt vời! Chuỗi học liên tiếp đạt ${streakCount} ngày!`, 'success');
+        }
+
+        function switchTab(tabName) {
+            // Update active nav button styles
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.className = "nav-item w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold bg-primary-50 text-primary-700 dark:bg-primary-950/60 dark:text-primary-300 transition-all";
+                } else {
+                    btn.className = "nav-item w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100/80 dark:text-slate-400 dark:hover:bg-slate-800/60 transition-all";
+                }
+            });
+
+            // Show/Hide views ('roadmap' shares the main interactive dashboard view and scrolls smoothly to roadmap)
+            const views = ['dashboard', 'schedule', 'library', 'analytics', 'feedback', 'settings'];
+            views.forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) el.classList.add('hidden');
+            });
+
+            if (tabName === 'roadmap') {
+                document.getElementById('view-dashboard').classList.remove('hidden');
+                document.getElementById('roadmap-phases-container').scrollIntoView({ behavior: 'smooth' });
+            } else {
+                const targetView = document.getElementById(`view-${tabName}`);
+                if (targetView) targetView.classList.remove('hidden');
+            }
+
+            // Close mobile sidebar if open
+            const sidebar = document.getElementById('sidebar');
+            if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+                toggleMobileSidebar();
+            }
+        }
+
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            sidebar.classList.toggle('-translate-x-full');
+            backdrop.classList.toggle('hidden');
+        }
+
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        function openRoadmapModal() {
+            const modal = document.getElementById('roadmap-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeRoadmapModal() {
+            const modal = document.getElementById('roadmap-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openAddTaskModal() {
+            const modal = document.getElementById('add-task-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAddTaskModal() {
+            const modal = document.getElementById('add-task-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function resetDemoData() {
+            currentRoadmap = JSON.parse(JSON.stringify(PRESET_ROADMAPS.thpt));
+            document.getElementById('quick-exam-preset').value = 'thpt';
+            document.getElementById('quick-level-select').value = 'intermediate';
+            renderRoadmap();
+            switchTab('dashboard');
+            showToast('Đã khôi phục dữ liệu mẫu ban đầu!', 'info');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'success' 
+                ? 'bg-emerald-600 text-white' 
+                : 'bg-slate-900 dark:bg-slate-800 text-white border border-slate-700';
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-medium ${bgClass} transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `<span>${message}</span>`;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // ==========================================
+        // 6. ADMIN FEEDBACK SYSTEM (Gửi & Lịch sử)
+        // ==========================================
+        let currentFeedbackRating = 5;
+        let feedbackHistoryData = [
+            {
+                id: "FB-2026-089",
+                category: "Yêu cầu lộ trình môn học",
+                rating: 5,
+                title: "Đề xuất bổ sung lộ trình ôn thi Đánh giá năng lực (HSA & V-ACT)",
+                content: "Mình rất thích cách chia 3 chặng của StudyFlow. Mong Admin cập nhật thêm bộ lộ trình mẫu cho kỳ thi Đánh giá năng lực ĐHQG Hà Nội và TP.HCM để bọn mình dễ theo dõi hơn ạ!",
+                sender: "Nguyễn Minh Anh",
+                isAnonymous: false,
+                createdAt: "10:15 • 29/11/2026",
+                status: "replied", // 'pending' | 'processing' | 'replied'
+                adminReply: "Chào Minh Anh! Cảm ơn đóng góp cực kỳ hữu ích của bạn. Đội ngũ học thuật StudyFlow đã tiếp nhận và sẽ ra mắt bộ lộ trình mẫu HSA & V-ACT trong bản cập nhật tuần tới nhé. Chúc bạn ôn thi thật tốt!"
+            },
+            {
+                id: "FB-2026-094",
+                category: "Đề xuất tính năng mới",
+                rating: 5,
+                title: "Thêm âm thanh thông báo nhẹ nhàng khi hết giờ Pomodoro",
+                content: "Khi mình tập trung làm đề mà không nhìn màn hình, nếu có thêm tiếng chuông báo nhẹ lúc hết 25 phút Pomodoro thì sẽ tiện hơn rất nhiều.",
+                sender: "Nguyễn Minh Anh",
+                isAnonymous: false,
+                createdAt: "16:40 • 30/11/2026",
+                status: "processing",
+                adminReply: null
+            }
+        ];
+
+        function setFeedbackRating(stars) {
+            currentFeedbackRating = stars;
+            const labels = {
+                1: "1/5 - Cần cải thiện nhiều",
+                2: "2/5 - Chưa hài lòng",
+                3: "3/5 - Bình thường",
+                4: "4/5 - Hài lòng",
+                5: "5/5 - Rất hài lòng"
+            };
+            document.getElementById('fb-rating-label').textContent = labels[stars];
+
+            document.querySelectorAll('.fb-star-btn').forEach(btn => {
+                const val = parseInt(btn.dataset.star, 10);
+                if (val <= stars) {
+                    btn.classList.remove('text-slate-300', 'dark:text-slate-600');
+                    btn.classList.add('text-amber-400');
+                } else {
+                    btn.classList.remove('text-amber-400');
+                    btn.classList.add('text-slate-300', 'dark:text-slate-600');
+                }
+            });
+        }
+
+        function renderFeedbackHistory() {
+            const container = document.getElementById('feedback-history-list');
+            const sidebarBadge = document.getElementById('sidebar-feedback-count');
+            const totalBadge = document.getElementById('fb-history-total-badge');
+
+            if (sidebarBadge) sidebarBadge.textContent = feedbackHistoryData.length;
+            if (totalBadge) totalBadge.textContent = `${feedbackHistoryData.length} phiếu`;
+
+            if (!container) return;
+            container.innerHTML = '';
+
+            const statusConfig = {
+                pending: {
+                    label: "Chờ tiếp nhận",
+                    badgeClass: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-400 dark:border-amber-800/50",
+                    dotClass: "bg-amber-500"
+                },
+                processing: {
+                    label: "Đang xử lý",
+                    badgeClass: "bg-primary-50 text-primary-700 border-primary-200 dark:bg-primary-950/60 dark:text-primary-300 dark:border-primary-800/50",
+                    dotClass: "bg-primary-500 animate-pulse"
+                },
+                replied: {
+                    label: "Admin đã phản hồi",
+                    badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-800/50",
+                    dotClass: "bg-emerald-500"
+                }
+            };
+
+            feedbackHistoryData.forEach(item => {
+                const st = statusConfig[item.status] || statusConfig.pending;
+                const starsHTML = Array.from({ length: 5 }, (_, i) => 
+                    `<i data-lucide="star" class="w-3.5 h-3.5 ${i < item.rating ? 'text-amber-400 fill-current' : 'text-slate-300 dark:text-slate-700'}"></i>`
+                ).join('');
+
+                const cardHTML = `
+                    <div class="p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 space-y-3 transition hover:border-primary-300 dark:hover:border-primary-700">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${item.id}</span>
+                                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-lg bg-[#0D2A4D]/10 text-[#0D2A4D] dark:bg-primary-950 dark:text-primary-300">${item.category}</span>
+                                <div class="flex items-center gap-0.5 ml-1">${starsHTML}</div>
+                            </div>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${st.badgeClass}">
+                                <span class="w-1.5 h-1.5 rounded-full ${st.dotClass}"></span>
+                                ${st.label}
+                            </span>
+                        </div>
+
+                        <div>
+                            <h4 class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">${item.title}</h4>
+                            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">${item.content}</p>
+                        </div>
+
+                        <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+                            <span>Người gửi: <strong class="text-slate-600 dark:text-slate-300">${item.isAnonymous ? 'Ẩn danh 🔒' : item.sender}</strong></span>
+                            <span>${item.createdAt}</span>
+                        </div>
+
+                        ${item.adminReply ? `
+                            <div class="mt-3 p-3.5 rounded-xl bg-gradient-to-r from-[#0D2A4D]/5 via-primary-500/5 to-emerald-500/10 dark:from-primary-950/60 dark:to-emerald-950/40 border-l-4 border-emerald-500">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-extrabold uppercase tracking-wider">Admin StudyFlow</span>
+                                    <span class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">Đã phản hồi chính thức</span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${item.adminReply}</p>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', cardHTML);
+            });
+
+            lucide.createIcons();
+        }
+
+        function submitAdminFeedback(e) {
+            e.preventDefault();
+            const category = document.getElementById('fb-category').value;
+            const title = document.getElementById('fb-title').value.trim();
+            const content = document.getElementById('fb-content').value.trim();
+            const isAnonymous = document.getElementById('fb-anonymous').checked;
+
+            if (!title || !content) return;
+
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} • ${now.toLocaleDateString('vi-VN')}`;
+            const randomCode = Math.floor(100 + Math.random() * 900);
+
+            const newFeedback = {
+                id: `FB-2026-${randomCode}`,
+                category,
+                rating: currentFeedbackRating,
+                title,
+                content,
+                sender: "Nguyễn Minh Anh",
+                isAnonymous,
+                createdAt: timeStr,
+                status: "pending",
+                adminReply: null
+            };
+
+            feedbackHistoryData.unshift(newFeedback);
+
+            // Reset form
+            document.getElementById('fb-title').value = '';
+            document.getElementById('fb-content').value = '';
+            document.getElementById('fb-anonymous').checked = false;
+            setFeedbackRating(5);
+
+            renderFeedbackHistory();
+            showToast('🎉 Gửi phản hồi thành công! Admin StudyFlow đã tiếp nhận phiếu của bạn.', 'success');
+        }
+
+
+        // Lời chào vui nhộn mỗi khi tải lại trang
+        function showReloadGreeting() {
+            const popup = document.createElement('div');
+            popup.className = 'reload-greeting fixed top-6 left-1/2 z-[100] w-[calc(100%-2rem)] max-w-md';
+            popup.innerHTML = `
+                <div class="relative overflow-hidden rounded-2xl border border-emerald-200/70 dark:border-emerald-700/60 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl shadow-2xl px-5 py-4">
+                    <button type="button" aria-label="Đóng thông báo"
+                        class="absolute right-3 top-3 rounded-lg px-2 py-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        onclick="this.closest('.reload-greeting').remove()">✕</button>
+                    <div class="flex items-start gap-3 pr-5">
+                        <div class="w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-emerald-400 to-primary-600 text-white flex items-center justify-center text-2xl shadow-lg">🎓</div>
+                        <div>
+                            <p class="font-extrabold text-slate-900 dark:text-white">Một lời nhắn nhỏ dành cho bạn ✨</p>
+                            <p class="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                                Cảm ơn bạn! Chúc cậu ôn tập tốt và đỗ nguyện vọng 1 nhé... Long!
+                            </p>
+                            <p class="mt-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">Cố lên nhé, chiến binh! 🚀</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(popup);
+
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 65, spread: 65, origin: { y: 0.18 } });
+            }
+
+            window.setTimeout(() => {
+                if (!popup.isConnected) return;
+                popup.classList.add('is-hiding');
+                window.setTimeout(() => popup.remove(), 320);
+            }, 6000);
+        }
+
+        // Initialize App on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderRoadmap();
+            updatePomodoroDisplay();
+            renderFeedbackHistory();
+            lucide.createIcons();
+            showReloadGreeting();
+        });
+    </script>
+</body>
+</html>
